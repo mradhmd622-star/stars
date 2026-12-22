@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أبطال القرآن | Quran Heroes</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo (مع بديل محلي أنيق عند عدم وجود إنترنت) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy-deep: #0b192c;
+      --sky-dark: #163a5f;
+      --gold-bright: #facc15;
+      --gold-rich: #f59e0b;
+      --emerald-glow: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(135deg, #0b192c 0%, #123154 45%, #0f4c5c 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* خلفية نجوم سماوية هادئة */
+    .bg-stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(250, 204, 21, 0.55) 50%, transparent 100%),
+        radial-gradient(2px 2px at 80% 15%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+        radial-gradient(3px 3px at 65% 75%, rgba(250, 204, 21, 0.4) 50%, transparent 100%),
+        radial-gradient(2px 2px at 30% 80%, rgba(16, 185, 129, 0.45) 50%, transparent 100%),
+        radial-gradient(2px 2px at 90% 60%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+    }
+
+    /* بطاقة زجاجية أنيقة */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border-radius: 1.75rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    /* زر النجمة ثلاثي الأبعاد */
+    .star-btn {
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.12) translateY(-4px);
+    }
+
+    .star-btn:active {
+      transform: scale(0.92);
+    }
+
+    .star-svg {
+      width: clamp(3.2rem, 9vw, 5.2rem);
+      height: clamp(3.2rem, 9vw, 5.2rem);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.16));
+    }
+
+    .star-btn.earned .star-svg {
+      filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.9)) drop-shadow(0 8px 12px rgba(217, 119, 6, 0.45));
+      animation: starSettle 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes starSettle {
+      0% { transform: scale(0.4) rotate(-25deg); }
+      60% { transform: scale(1.22) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* شاشة الانفجار النجمي العملاق */
+    #starBurstOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(11, 25, 44, 0.82) 70%);
+      backdrop-filter: blur(5px);
+    }
+
+    #starBurstOverlay.show {
+      display: flex;
+      animation: overlayFade 1.25s ease forwards;
+    }
+
+    @keyframes overlayFade {
+      0% { opacity: 0; }
+      12% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .burst-star-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: burstPop 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes burstPop {
+      0% { transform: scale(0.1) rotate(-180deg); opacity: 0; }
+      28% { transform: scale(1.18) rotate(12deg); opacity: 1; }
+      55% { transform: scale(1.0) rotate(0deg); opacity: 1; }
+      80% { transform: scale(1.08) rotate(6deg); opacity: 1; }
+      100% { transform: scale(0.35) rotate(45deg); opacity: 0; }
+    }
+
+    .burst-rays {
+      position: absolute;
+      width: min(85vw, 520px);
+      height: min(85vw, 520px);
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(250, 204, 21, 0.35) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      animation: spinRays 6s linear infinite;
+      mask-image: radial-gradient(circle, black 25%, transparent 70%);
+      -webkit-mask-image: radial-gradient(circle, black 25%, transparent 70%);
+    }
+
+    @keyframes spinRays {
+      to { transform: rotate(360deg); }
+    }
+
+    /* كانفاس الكونفيتي */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 110;
+    }
+
+    /* أزرار المستوى العام */
+    .level-btn {
+      position: relative;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      opacity: 0.72;
+    }
+    .level-btn:hover {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+    .level-btn.active {
+      opacity: 1;
+      transform: scale(1.07);
+      border-width: 3px !important;
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45), 0 12px 26px rgba(245, 158, 11, 0.35) !important;
+      background: linear-gradient(135deg, #fef9c3 0%, #fde047 55%, #facc15 100%) !important;
+      color: #0b192c !important;
+      z-index: 2;
+    }
+    .level-check {
+      display: none;
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.5);
+    }
+    .level-btn.active .level-check {
+      display: flex;
+      animation: starSettle 0.35s ease;
+    }
+
+    /* احتفال 10/10 */
+    #grandCelebration {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(11, 25, 44, 0.86);
+      backdrop-filter: blur(8px);
+    }
+    #grandCelebration.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    @media print {
+      body { background: white !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .glass-card { box-shadow: none !important; border: 2px solid #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6">
+  <div class="bg-stars"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- شاشة النجمة العملاقة المتوهجة عند الضغط على نجمة -->
+  <div id="starBurstOverlay" aria-hidden="true">
+    <div class="burst-rays"></div>
+    <div class="burst-star-wrap relative z-10 text-center">
+      <svg class="w-48 h-48 sm:w-64 sm:h-64 drop-shadow-[0_0_45px_rgba(250,204,21,0.95)]" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="burstGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="50%" stop-color="#facc15" />
+            <stop offset="100%" stop-color="#d97706" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#burstGold)" stroke="#fff7ed" stroke-width="2.5" stroke-linejoin="round"
+          d="M50 4 L63.8 33.5 L96 37.8 L72.2 60.2 L78.4 92 L50 76.2 L21.6 92 L27.8 60.2 L4 37.8 L36.2 33.5 Z" />
+      </svg>
+      <div id="burstLabel" class="mt-2 text-3xl sm:text-5xl font-black text-yellow-300 drop-shadow-[0_4px_12px_rgba(0,0,0,0.65)]">
+        أحسنت يا بطل! ⭐
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الاحتفال الكبير عند إكمال 10/10 نجوم -->
+  <div id="grandCelebration">
+    <div class="bg-gradient-to-b from-[#163a5f] to-[#0b192c] border-4 border-yellow-400 rounded-3xl p-7 sm:p-10 max-w-lg w-full text-center shadow-2xl">
+      <div class="text-6xl sm:text-7xl mb-3 animate-float">👑🏆</div>
+      <h2 class="text-3xl sm:text-4xl font-black text-yellow-300 mb-2">بطل القرآن! ما شاء الله!</h2>
+      <p id="grandHeroName" class="text-xl sm:text-2xl font-bold text-white mb-4">حصل بطلنا على 10 من 10 نجوم ذهبية!</p>
+      <div class="flex flex-wrap justify-center gap-3 mt-6">
+        <button onclick="closeGrandCelebration()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black px-7 py-3 rounded-2xl text-lg shadow-lg transition transform hover:scale-105">
+          رائع! إغلاق 🌟
+        </button>
+        <button onclick="closeGrandCelebration(); openShareModal();" class="bg-emerald-500 hover:bg-emerald-400 text-white font-black px-6 py-3 rounded-2xl text-lg shadow-lg transition transform hover:scale-105">
+          مشاركة لولي الأمر 🔗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة مشاركة الحصة مع ولي الأمر -->
+  <div id="shareModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-black text-[#0b192c] flex items-center gap-2">
+          🔗 مشاركة الحصة مع ولي الأمر
+        </h3>
+        <button onclick="closeShareModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+        عندما يفتح ولي الأمر هذا الرابط، سيشاهد تكريم الطالب تفاعلياً مع تتابع النجوم الذهبية وأصواتها المبهجة!
+      </p>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 mb-4">
+        <label class="block text-xs font-bold text-slate-500 mb-1">رابط الحصة التفاعلي:</label>
+        <input id="shareLinkInput" type="text" readonly class="w-full bg-transparent text-xs font-mono text-slate-700 outline-none select-all" dir="ltr" />
+      </div>
+
+      <div id="localFileWarning" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold leading-relaxed">
+        ⚠️ أنت تفتح التطبيق الآن من ملف على جهازك (<code>file://</code>). لكي يفتح الرابط على هاتف ولي الأمر، ارفع ملف <strong>QuranHeroes.html</strong> مجاناً على <strong>Netlify Drop</strong> وافتح التطبيق من الرابط الجديد.
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <button onclick="copyShareLink()" class="bg-[#0b192c] hover:bg-[#163a5f] text-yellow-300 font-extrabold py-3 px-4 rounded-2xl transition flex items-center justify-center gap-2">
+          📋 نسخ الرابط
+        </button>
+        <button onclick="shareViaWhatsApp()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 px-4 rounded-2xl transition flex items-center justify-center gap-2">
+          💬 إرسال عبر واتساب
+        </button>
+      </div>
+
+      <button onclick="closeShareModal(); previewParentView();" class="w-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold py-2.5 px-4 rounded-2xl transition text-sm">
+        👀 معاينة شاشة ولي الأمر الآن
+      </button>
+      <div id="copyFeedback" class="text-center text-xs font-bold text-emerald-600 mt-2 hidden">تم نسخ الرابط بنجاح!</div>
+    </div>
+  </div>
+
+  <!-- الحاوية الرئيسية -->
+  <div class="relative z-10 max-w-5xl mx-auto space-y-6">
+
+    <!-- الشريط العلوي -->
+    <header class="no-print flex flex-wrap items-center justify-between gap-3 py-2">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-yellow-300 to-amber-500 flex items-center justify-center text-3xl shadow-lg shadow-amber-500/30">
+          🏆
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight">أبطال القرآن</h1>
+          <p class="text-xs sm:text-sm font-bold text-yellow-300">Quran Heroes • تكريم تفاعلي للأطفال</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="muteBtn" onclick="toggleMute()" class="bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold px-4 py-2.5 rounded-2xl text-sm backdrop-blur-sm transition flex items-center gap-1.5">
+          <span id="muteIcon">🔊</span>
+          <span id="muteText">الصوت مفعّل</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================== -->
+    <!-- واجهة المعلم التفاعلية (الافتراضية)                  -->
+    <!-- =================================================== -->
+    <main id="teacherView" class="space-y-6">
+
+      <!-- بطاقة بيانات الحصة البسيطة -->
+      <section class="glass-card p-5 sm:p-7">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <div>
+            <label class="block text-sm font-extrabold text-slate-700 mb-1.5">👦 اسم البطل</label>
+            <input id="studentNameInput" type="text" list="studentsDatalist" placeholder="اختر طالباً أو اكتب اسماً جديداً..." value="محمد"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-400 focus:bg-white outline-none font-bold text-base text-slate-900 transition" />
+            <datalist id="studentsDatalist"></datalist>
+          </div>
+          <div>
+            <label class="block text-sm font-extrabold text-slate-700 mb-1.5">📖 عنوان الحصة</label>
+            <input id="lessonTitleInput" type="text" placeholder="مثال: سورة النبأ - الآيات 1 إلى 15" value="سورة النبأ - الآيات 1 إلى 15"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-400 focus:bg-white outline-none font-bold text-base text-slate-900 transition" />
+          </div>
+          <div>
+            <label class="block text-sm font-extrabold text-slate-700 mb-1.5">📅 تاريخ الحصة</label>
+            <input id="lessonDateInput" type="date"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-400 focus:bg-white outline-none font-bold text-base text-slate-900 transition" />
+          </div>
+        </div>
+
+        <!-- اختيار المستوى العام بأزرار مبهجة -->
+        <div>
+          <label class="block text-sm font-extrabold text-slate-700 mb-2">🌟 المستوى العام للطالب (اضغط للاختيار)</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="levelButtons">
+            <button type="button" data-level="مقبول" onclick="selectLevel('مقبول')"
+              class="level-btn py-3.5 px-4 rounded-2xl font-black text-base border-2 border-slate-200 bg-slate-50 text-slate-700">
+              <span class="level-check">✓</span>
+              🌱 مقبول
+            </button>
+            <button type="button" data-level="جيد" onclick="selectLevel('جيد')"
+              class="level-btn py-3.5 px-4 rounded-2xl font-black text-base border-2 border-sky-200 bg-sky-50 text-sky-800">
+              <span class="level-check">✓</span>
+              😊 جيد
+            </button>
+            <button type="button" data-level="جيد جداً" onclick="selectLevel('جيد جداً')"
+              class="level-btn py-3.5 px-4 rounded-2xl font-black text-base border-2 border-emerald-200 bg-emerald-50 text-emerald-800">
+              <span class="level-check">✓</span>
+              🌟 جيد جداً
+            </button>
+            <button type="button" data-level="ممتاز" onclick="selectLevel('ممتاز')"
+              class="level-btn active py-3.5 px-4 rounded-2xl font-black text-base border-2 border-amber-400 bg-amber-100 text-amber-900">
+              <span class="level-check">✓</span>
+              👑 ممتاز
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ساحة النجوم الذهبية التفاعلية (10 نجوم) -->
+      <section class="glass-card p-5 sm:p-8 text-center">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="text-right">
+            <h2 class="text-xl sm:text-2xl font-black text-[#0b192c]">اضغط على النجمة لتكريم البطل! ✨</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-semibold">كل ضغطة تُضيء نجمة عملاقة بصوت مبهج وتطاير القصاصات الملونة</p>
+          </div>
+          <div class="bg-gradient-to-l from-[#0b192c] to-[#163a5f] text-white px-5 py-2.5 rounded-2xl shadow-md flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-200">النجوم:</span>
+            <span id="scoreDisplay" class="text-2xl sm:text-3xl font-black text-yellow-300">0</span>
+            <span class="text-base font-bold text-slate-300">/ 10</span>
+          </div>
+        </div>
+
+        <!-- شبكة 10 نجوم ذهبية ثلاثية الأبعاد -->
+        <div id="starsGrid" class="grid grid-cols-5 gap-3 sm:gap-5 max-w-3xl mx-auto py-4"></div>
+
+        <!-- أزرار التحكم السريعة -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-6 pt-5 border-t border-slate-100">
+          <button onclick="openShareModal()" class="bg-gradient-to-l from-emerald-500 to-teal-600 hover:brightness-105 text-white font-black text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-lg shadow-emerald-500/25 transition transform hover:scale-[1.03] active:scale-95 flex items-center gap-2">
+            مشاركة الحصة مع ولي الأمر 🔗
+          </button>
+
+          <button onclick="saveCurrentSession()" class="bg-[#0b192c] hover:bg-[#163a5f] text-yellow-300 font-extrabold text-sm sm:text-base px-5 py-3.5 rounded-2xl shadow transition flex items-center gap-2">
+            💾 حفظ الحصة
+          </button>
+
+          <button onclick="previewParentView()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-sm sm:text-base px-5 py-3.5 rounded-2xl transition flex items-center gap-2">
+            👀 معاينة لولي الأمر
+          </button>
+
+          <button onclick="resetStars()" class="bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold text-sm px-4 py-3.5 rounded-2xl transition">
+            ↺ إعادة التعيين
+          </button>
+        </div>
+      </section>
+
+      <!-- سجل الحصص البسيط (محفوظ محلياً) -->
+      <section class="glass-card p-5 sm:p-7">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg sm:text-xl font-black text-[#0b192c] flex items-center gap-2">
+            📚 سجل آخر الحصص المحفوظة
+          </h2>
+          <span class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">محفوظ تلقائياً على جهازك</span>
+        </div>
+        <div id="historyList" class="space-y-3"></div>
+      </section>
+
+      <!-- ترتيب الأوائل التنافسي بجمل تحفيزية -->
+      <section class="glass-card p-5 sm:p-7 border-2 border-amber-300/60">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg sm:text-xl font-black text-[#0b192c] flex items-center gap-2">
+            🏆 ترتيب الأوائل والمنافسة الشريفة
+          </h2>
+          <span class="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">يتحدث تلقائياً من مجموع النجوم</span>
+        </div>
+        <div id="leaderboardList" class="space-y-3"></div>
+      </section>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- وضع العرض التفاعلي لولي الأمر                        -->
+    <!-- =================================================== -->
+    <section id="parentView" class="hidden space-y-6">
+      <div class="glass-card p-6 sm:p-10 text-center max-w-3xl mx-auto border-4 border-yellow-300/80">
+        <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 font-black px-5 py-1.5 rounded-full text-sm mb-4">
+          🏆 شهادة وتكريم حصة اليوم
+        </div>
+
+        <h2 class="text-3xl sm:text-4xl font-black text-[#0b192c] mb-2">
+          البطل: <span id="parentStudentName" class="text-emerald-600">محمد</span>
+        </h2>
+        <p id="parentLessonTitle" class="text-lg sm:text-xl font-bold text-slate-600 mb-3">
+          سورة النبأ - الآيات 1 إلى 15
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+          <span id="parentLessonDate" class="bg-slate-100 text-slate-700 font-bold px-4 py-1.5 rounded-full text-sm">
+            📅 2026-12-21
+          </span>
+          <span id="parentLevelBadge" class="bg-amber-100 text-amber-900 font-black px-5 py-1.5 rounded-full text-sm border-2 border-amber-300">
+            👑 ممتاز
+          </span>
+        </div>
+
+        <!-- زر بدء التكريم لولي الأمر (للسماح بتشغيل الصوت في المتصفح) -->
+        <div id="parentStartBox" class="py-5">
+          <button onclick="playParentStarSequence()" class="bg-gradient-to-l from-amber-400 via-yellow-400 to-amber-500 hover:brightness-105 text-slate-950 font-black text-xl sm:text-2xl px-8 py-4 rounded-3xl shadow-xl shadow-amber-500/30 transition transform hover:scale-105 active:scale-95 animate-float">
+            شاهد تكريم بطلنا 🌟
+          </button>
+          <p class="text-xs text-slate-500 font-semibold mt-3">اضغط لمشاهدة النجوم الذهبية وهي تضيء بالصوت والاحتفال</p>
+        </div>
+
+        <!-- عرض نجوم ولي الأمر المتتابع -->
+        <div id="parentStarsGrid" class="grid grid-cols-5 gap-3 sm:gap-5 max-w-2xl mx-auto py-4"></div>
+
+        <div class="mt-4">
+          <div id="parentScoreText" class="text-2xl sm:text-3xl font-black text-[#0b192c]">
+            0 / 10 نجوم ذهبية
+          </div>
+          <p id="parentPraiseText" class="text-base sm:text-lg font-bold text-emerald-600 mt-2">
+            بارك الله في بطلنا وزاده علماً وإيماناً 🌿
+          </p>
+        </div>
+
+        <div class="no-print flex flex-wrap items-center justify-center gap-3 mt-7 pt-5 border-t border-slate-100">
+          <button onclick="playParentStarSequence()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-3 rounded-2xl shadow transition">
+            🔁 إعادة العرض الاحتفالي
+          </button>
+          <button onclick="window.print()" class="bg-[#0b192c] hover:bg-[#163a5f] text-white font-bold px-6 py-3 rounded-2xl shadow transition">
+            🖨️ طباعة بطاقة التقدير
+          </button>
+          <button onclick="exitParentView()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-3 rounded-2xl transition">
+            العودة لوضع المعلم
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ====================================================
+    // 1. الحالة العامة والبيانات
+    // ====================================================
+    const STORAGE_KEY = 'quran_heroes_offline_v2';
+    const TOTAL_STARS = 10;
+
+    let currentStars = 0;
+    let currentLevel = 'ممتاز';
+    let isMuted = false;
+    let isAnimatingParent = false;
+    let history = [];
+
+    // بيانات وضع ولي الأمر
+    let parentData = {
+      name: 'محمد',
+      title: 'سورة النبأ - الآيات 1 إلى 15',
+      date: '',
+      level: 'ممتاز',
+      stars: 0,
+    };
+
+    const PRAISE_MESSAGES = [
+      'بداية رائعة يا بطل! ⭐',
+      'ما شاء الله! ✨',
+      'رائع جداً! 🌟',
+      'اللهم بارك! 🚀',
+      'أحسنت يا بطل! 🎉',
+      'ممتاز يا بطل! 💎',
+      'تألق مذهل! ما شاء الله! 🔥',
+      'متميز دائماً! 🏅',
+      'اقتربت من القمة! 👑',
+      'بطل القرآن! ما شاء الله تبارك الله! 🏆'
+    ];
+
+    const SPEECH_PHRASES = [
+      'ما شاء الله!',
+      'رائع جداً!',
+      'أحسنت يا بطل!',
+      'اللهم بارك!',
+      'ممتاز يا بطل!',
+      'بارك الله فيك!',
+      'ما شاء الله تبارك الله!',
+      'بطل القرآن!',
+      'أنت رائع!',
+      'ما شاء الله! بطل القرآن!'
+    ];
+
+    function speakArabicPraise(text) {
+      if (isMuted) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ar-SA';
+        utter.rate = 0.98;
+        utter.pitch = 1.12;
+        const voices = window.speechSynthesis.getVoices();
+        const arVoice = voices.find((v) => v.lang && v.lang.startsWith('ar'));
+        if (arVoice) utter.voice = arVoice;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }
+
+    const LEVEL_STYLES = {
+      'مقبول': { emoji: '🌱', cls: 'bg-slate-100 text-slate-800 border-slate-300' },
+      'جيد': { emoji: '😊', cls: 'bg-sky-100 text-sky-900 border-sky-300' },
+      'جيد جداً': { emoji: '🌟', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+      'ممتاز': { emoji: '👑', cls: 'bg-amber-100 text-amber-900 border-amber-400' },
+    };
+
+    // ====================================================
+    // 2. مولّد الصوت السحري (Web Audio API - بدون إنترنت)
+    // ====================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playStarSound(starIndex) {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      // سلم موسيقي مبهج يتصاعد مع كل نجمة من 1 إلى 10
+      const scaleFreqs = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51];
+      const baseFreq = scaleFreqs[(starIndex - 1) % scaleFreqs.length];
+      const now = ctx.currentTime;
+
+      // نغمة جرس ذهبي أساسية
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.03, now + 0.18);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.6);
+
+      // بريق توافقي خفيف (Sparkle)
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(baseFreq * 2, now + 0.04);
+      gain2.gain.setValueAtTime(0.14, now + 0.04);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(now + 0.04);
+      osc2.stop(now + 0.5);
+    }
+
+    function playFanfareSound() {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((freq, i) => {
+        const now = ctx.currentTime + i * 0.11;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      });
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteIcon').textContent = isMuted ? '🔇' : '🔊';
+      document.getElementById('muteText').textContent = isMuted ? 'الصوت مكتوم' : 'الصوت مفعّل';
+    }
+
+    // ====================================================
+    // 3. محرك القصاصات الملونة (Confetti Canvas)
+    // ====================================================
+    const canvas = document.getElementById('confettiCanvas');
+    const cctx = canvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function fireConfetti(amount = 65) {
+      const colors = ['#facc15', '#f59e0b', '#10b981', '#38bdf8', '#f472b6', '#ffffff'];
+      for (let i = 0; i < amount; i++) {
+        confettiParticles.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 180,
+          y: canvas.height / 2 + (Math.random() - 0.5) * 80,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.9) * 15 - 3,
+          size: Math.random() * 9 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          gravity: 0.35,
+          opacity: 1,
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.rotSpeed;
+        p.opacity -= 0.012;
+
+        cctx.save();
+        cctx.globalAlpha = Math.max(0, p.opacity);
+        cctx.translate(p.x, p.y);
+        cctx.rotate((p.rotation * Math.PI) / 180);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        cctx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter((p) => p.opacity > 0 && p.y < canvas.height + 40);
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+        cctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // ====================================================
+    // 4. رسم النجوم ثلاثية الأبعاد
+    // ====================================================
+    function getStarSVG(earned, idSuffix) {
+      if (earned) {
+        return `
+          <svg class="star-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="gold-${idSuffix}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="48%" stop-color="#facc15" />
+                <stop offset="100%" stop-color="#d97706" />
+              </linearGradient>
+            </defs>
+            <path fill="url(#gold-${idSuffix})" stroke="#fffbeb" stroke-width="3" stroke-linejoin="round"
+              d="M50 4 L63.8 33.5 L96 37.8 L72.2 60.2 L78.4 92 L50 76.2 L21.6 92 L27.8 60.2 L4 37.8 L36.2 33.5 Z" />
+          </svg>`;
+      }
+      return `
+        <svg class="star-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <path fill="#e2e8f0" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"
+            d="M50 4 L63.8 33.5 L96 37.8 L72.2 60.2 L78.4 92 L50 76.2 L21.6 92 L27.8 60.2 L4 37.8 L36.2 33.5 Z" />
+        </svg>`;
+    }
+
+    function renderTeacherStars() {
+      const grid = document.getElementById('starsGrid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= TOTAL_STARS; i++) {
+        const earned = i <= currentStars;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `star-btn ${earned ? 'earned' : ''}`;
+        btn.onclick = () => onStarClick(i);
+        btn.innerHTML = `${getStarSVG(earned, 't-' + i)}<span class="text-xs font-black mt-1 ${earned ? 'text-amber-600' : 'text-slate-400'}">${i}</span>`;
+        grid.appendChild(btn);
+      }
+      document.getElementById('scoreDisplay').textContent = currentStars;
+    }
+
+    let burstTimeout = null;
+    function triggerStarBurst(starNumber) {
+      const overlay = document.getElementById('starBurstOverlay');
+      document.getElementById('burstLabel').textContent = PRAISE_MESSAGES[(starNumber - 1) % PRAISE_MESSAGES.length];
+      overlay.classList.remove('show');
+      void overlay.offsetWidth; // reset animation
+      overlay.classList.add('show');
+      clearTimeout(burstTimeout);
+      burstTimeout = setTimeout(() => {
+        overlay.classList.remove('show');
+      }, 1200);
+    }
+
+    function onStarClick(starNumber) {
+      // إذا ضغط على نجمة أعلى من الحالي أو لإضافة نجمة جديدة
+      const newCount = starNumber === currentStars ? starNumber - 1 : starNumber;
+      const isAdding = newCount > currentStars;
+      currentStars = newCount;
+      renderTeacherStars();
+
+      if (isAdding) {
+        playStarSound(currentStars);
+        fireConfetti(currentStars === 10 ? 150 : 55);
+        triggerStarBurst(currentStars);
+        speakArabicPraise(SPEECH_PHRASES[(currentStars - 1) % SPEECH_PHRASES.length]);
+
+        if (currentStars === 10) {
+          setTimeout(() => {
+            playFanfareSound();
+            fireConfetti(180);
+            const name = document.getElementById('studentNameInput').value.trim() || 'بطلنا';
+            document.getElementById('grandHeroName').textContent = `حصل البطل "${name}" على 10 من 10 نجوم ذهبية!`;
+            document.getElementById('grandCelebration').classList.add('show');
+          }, 950);
+        }
+      }
+    }
+
+    function closeGrandCelebration() {
+      document.getElementById('grandCelebration').classList.remove('show');
+    }
+
+    function resetStars() {
+      currentStars = 0;
+      renderTeacherStars();
+    }
+
+    function selectLevel(level) {
+      currentLevel = level;
+      document.querySelectorAll('#levelButtons .level-btn').forEach((btn) => {
+        const isActive = btn.dataset.level === level;
+        btn.classList.toggle('active', isActive);
+      });
+    }
+
+    // ====================================================
+    // 5. سجل الحصص (localStorage)
+    // ====================================================
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) history = JSON.parse(raw);
+      } catch {
+        history = [];
+      }
+      renderHistory();
+      renderLeaderboard();
+    }
+
+    function persistHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+      } catch {}
+    }
+
+    function getCurrentFormData() {
+      return {
+        id: 'sess-' + Date.now(),
+        name: document.getElementById('studentNameInput').value.trim() || 'بطل القرآن',
+        title: document.getElementById('lessonTitleInput').value.trim() || 'حصة قرآن كريم',
+        date: document.getElementById('lessonDateInput').value || new Date().toISOString().split('T')[0],
+        level: currentLevel,
+        stars: currentStars,
+      };
+    }
+
+    function saveCurrentSession() {
+      const data = getCurrentFormData();
+      history.unshift(data);
+      if (history.length > 30) history = history.slice(0, 30);
+      persistHistory();
+      renderHistory();
+      renderLeaderboard();
+      playStarSound(Math.max(1, data.stars));
+      fireConfetti(30);
+      speakArabicPraise('اللهم بارك! تم حفظ نجوم البطل');
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      if (!container) return;
+
+      if (history.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-slate-400 font-bold text-sm">لا توجد حصص محفوظة بعد. اضغط على "💾 حفظ الحصة" لتسجيل أول حصة!</div>`;
+        return;
+      }
+
+      container.innerHTML = history.map((item) => {
+        const st = LEVEL_STYLES[item.level] || LEVEL_STYLES['ممتاز'];
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-amber-300 transition">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-black text-slate-900 text-base">${item.name}</span>
+                <span class="text-xs font-black px-2.5 py-0.5 rounded-full border ${st.cls}">${st.emoji} ${item.level}</span>
+                <span class="text-xs font-black text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">${item.stars}/10 ⭐</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-500 mt-1 truncate">
+                📖 ${item.title} &nbsp;•&nbsp; 📅 ${item.date}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openHistoryItem('${item.id}')" class="text-xs font-bold bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl transition">
+                فتح
+              </button>
+              <button type="button" onclick="shareHistoryItem('${item.id}')" class="text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl transition">
+                مشاركة
+              </button>
+              <button type="button" onclick="deleteHistoryItem('${item.id}')" class="text-xs font-bold bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1.5 rounded-xl transition">
+                حذف
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function getCompetitiveQuote(rankIndex) {
+      if (rankIndex === 0) return 'الحمد لله أنا الأول! لو عايز تفوز عليّ اجتهد وهحافظ على مستوايا 💪🥇';
+      if (rankIndex === 1) return 'أنا مجتهد وإن شاء الله هجتهد أكثر حتى أصبح من أوائل الطلاب 🌟🥈';
+      if (rankIndex === 2) return 'الحصص القادمة هعمل المطلوب مني وهصبح أول واحد بإذن الله 🚀🥉';
+      if (rankIndex === 3) return 'أنا في طريقي للقمة! كل حصة بحفظ أكثر وأجتهد أكثر ✨';
+      return 'بإذن الله هلتزم وأراجع كويس عشان أنافس أبطال الحلقة 🌱';
+    }
+
+    function updateStudentsDatalist(names) {
+      const dl = document.getElementById('studentsDatalist');
+      if (!dl) return;
+      dl.innerHTML = names.map((n) => `<option value="${n}"></option>`).join('');
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById('leaderboardList');
+      if (!container) return;
+
+      const totalsMap = {};
+      history.forEach((item) => {
+        const name = (item.name || 'بطل').trim();
+        if (!totalsMap[name]) totalsMap[name] = { name, stars: 0, sessions: 0 };
+        totalsMap[name].stars += Number(item.stars) || 0;
+        totalsMap[name].sessions += 1;
+      });
+
+      const ranked = Object.values(totalsMap).sort((a, b) => b.stars - a.stars);
+      updateStudentsDatalist(ranked.map((r) => r.name));
+
+      if (ranked.length === 0) {
+        container.innerHTML = `<div class="text-center py-5 text-slate-400 font-bold text-sm">احفظ حصص الطلاب ليظهر ترتيب الأوائل والمنافسة الشريفة هنا! 🏆</div>`;
+        return;
+      }
+
+      container.innerHTML = ranked.map((st, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        const rowStyle = idx === 0
+          ? 'bg-gradient-to-l from-amber-50 to-yellow-100/80 border-amber-400'
+          : idx === 1
+          ? 'bg-slate-50 border-slate-300'
+          : idx === 2
+          ? 'bg-orange-50/70 border-orange-200'
+          : 'bg-white border-slate-200';
+        return `
+          <div class="p-4 rounded-2xl border-2 ${rowStyle} flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition hover:shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-xl font-black shrink-0 shadow-sm">${medal}</div>
+              <div>
+                <div class="font-black text-slate-900 text-base">${st.name}</div>
+                <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5 leading-relaxed">"${getCompetitiveQuote(idx)}"</p>
+              </div>
+            </div>
+            <div class="self-end sm:self-center shrink-0 flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">${st.sessions} حصة</span>
+              <span class="font-black text-amber-700 bg-white border border-amber-300 px-3 py-1 rounded-xl text-sm shadow-sm">${st.stars} ⭐</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openHistoryItem(id) {
+      const item = history.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById('studentNameInput').value = item.name;
+      document.getElementById('lessonTitleInput').value = item.title;
+      document.getElementById('lessonDateInput').value = item.date;
+      selectLevel(item.level);
+      currentStars = item.stars;
+      renderTeacherStars();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteHistoryItem(id) {
+      history = history.filter((x) => x.id !== id);
+      persistHistory();
+      renderHistory();
+      renderLeaderboard();
+    }
+
+    function shareHistoryItem(id) {
+      const item = history.find((x) => x.id === id);
+      if (!item) return;
+      openShareModal(item);
+    }
+
+    // ====================================================
+    // 6. توليد رابط المشاركة ووضع ولي الأمر التفاعلي
+    // ====================================================
+    function encodeSessionToLink(data) {
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const params = new URLSearchParams({
+        view: 'parent',
+        n: data.name || 'بطل القرآن',
+        t: data.title || 'حصة قرآن كريم',
+        d: data.date || '',
+        l: data.level || 'ممتاز',
+        s: String(Math.max(0, Math.min(10, Number(data.stars) || 0))),
+      });
+      return `${baseUrl}?${params.toString()}`;
+    }
+
+    function parseParentDataFromUrl() {
+      // 1. الطريقة الجديدة والمضمونة (Query Parameters)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === 'parent' || (params.has('n') && params.has('s'))) {
+        return {
+          name: params.get('n') || 'بطل القرآن',
+          title: params.get('t') || 'حصة قرآن كريم',
+          date: params.get('d') || '',
+          level: params.get('l') || 'ممتاز',
+          stars: Math.max(0, Math.min(10, Number(params.get('s')) || 0)),
+        };
+      }
+
+      // 2. دعم الروابط القديمة المشفرة بـ #hero=
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#hero=')) {
+        try {
+          let base64 = decodeURIComponent(hash.replace('#hero=', '')).replace(/-/g, '+').replace(/_/g, '/');
+          while (base64.length % 4) base64 += '=';
+          const binary = atob(base64);
+          const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+          const json = new TextDecoder().decode(bytes);
+          const decoded = JSON.parse(json);
+          return {
+            name: decoded.n || 'بطل القرآن',
+            title: decoded.t || 'حصة قرآن كريم',
+            date: decoded.d || '',
+            level: decoded.l || 'ممتاز',
+            stars: Math.max(0, Math.min(10, Number(decoded.s) || 0)),
+          };
+        } catch (e) {
+          console.error('Invalid legacy hash link', e);
+        }
+      }
+      return null;
+    }
+
+    function openShareModal(customData = null) {
+      const data = customData || getCurrentFormData();
+      parentData = data;
+      const link = encodeSessionToLink(data);
+      document.getElementById('shareLinkInput').value = link;
+      document.getElementById('copyFeedback').classList.add('hidden');
+      const warn = document.getElementById('localFileWarning');
+      if (warn) {
+        warn.classList.toggle('hidden', window.location.protocol !== 'file:');
+      }
+      document.getElementById('shareModal').classList.remove('hidden');
+      document.getElementById('shareModal').classList.add('flex');
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+      document.getElementById('shareModal').classList.remove('flex');
+    }
+
+    function copyShareLink() {
+      const input = document.getElementById('shareLinkInput');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+      } catch {
+        navigator.clipboard?.writeText(input.value);
+      }
+      document.getElementById('copyFeedback').classList.remove('hidden');
+    }
+
+    function shareViaWhatsApp() {
+      const link = document.getElementById('shareLinkInput').value;
+      const text = `🌟 تكريم بطلنا "${parentData.name}" في حصة اليوم (${parentData.title})\nحصل على ${parentData.stars}/10 نجوم ذهبية (${parentData.level})!\nاضغط هنا لمشاهدة التكريم التفاعلي:\n${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function renderParentStars(litCount) {
+      const grid = document.getElementById('parentStarsGrid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= TOTAL_STARS; i++) {
+        const earned = i <= litCount;
+        const div = document.createElement('div');
+        div.className = `star-btn ${earned ? 'earned' : ''}`;
+        div.style.cursor = 'default';
+        div.innerHTML = `${getStarSVG(earned, 'p-' + i)}<span class="text-xs font-black mt-1 ${earned ? 'text-amber-600' : 'text-slate-400'}">${i}</span>`;
+        grid.appendChild(div);
+      }
+      document.getElementById('parentScoreText').textContent = `${litCount} / 10 نجوم ذهبية`;
+    }
+
+    function showParentViewWithData(data) {
+      parentData = data;
+      document.getElementById('teacherView').classList.add('hidden');
+      document.getElementById('parentView').classList.remove('hidden');
+      document.getElementById('parentStartBox').classList.remove('hidden');
+
+      document.getElementById('parentStudentName').textContent = data.name;
+      document.getElementById('parentLessonTitle').textContent = data.title;
+      document.getElementById('parentLessonDate').textContent = `📅 ${data.date}`;
+
+      const st = LEVEL_STYLES[data.level] || LEVEL_STYLES['ممتاز'];
+      const badge = document.getElementById('parentLevelBadge');
+      badge.textContent = `${st.emoji} ${data.level}`;
+      badge.className = `font-black px-5 py-1.5 rounded-full text-sm border-2 ${st.cls}`;
+
+      renderParentStars(0);
+    }
+
+    function previewParentView() {
+      showParentViewWithData(getCurrentFormData());
+    }
+
+    function exitParentView() {
+      isAnimatingParent = false;
+      document.getElementById('parentView').classList.add('hidden');
+      document.getElementById('teacherView').classList.remove('hidden');
+    }
+
+    function playParentStarSequence() {
+      if (isAnimatingParent) return;
+      isAnimatingParent = true;
+      document.getElementById('parentStartBox').classList.add('hidden');
+      renderParentStars(0);
+
+      const target = Math.max(0, Math.min(10, Number(parentData.stars) || 0));
+      if (target === 0) {
+        isAnimatingParent = false;
+        return;
+      }
+
+      let count = 0;
+      const step = () => {
+        if (!isAnimatingParent) return;
+        count++;
+        renderParentStars(count);
+        playStarSound(count);
+        fireConfetti(count === target ? 130 : 40);
+        if (count === target) {
+          speakArabicPraise(`ما شاء الله اللهم بارك! حصل البطل ${parentData.name} على ${target} نجوم ذهبية`);
+        }
+
+        if (count < target) {
+          setTimeout(step, 520);
+        } else {
+          isAnimatingParent = false;
+          if (target === 10) {
+            setTimeout(() => {
+              playFanfareSound();
+              fireConfetti(180);
+            }, 300);
+          }
+        }
+      };
+      setTimeout(step, 200);
+    }
+
+    // ====================================================
+    // 7. التهيئة عند فتح الملف
+    // ====================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('lessonDateInput').value = new Date().toISOString().split('T')[0];
+      selectLevel('ممتاز');
+      renderTeacherStars();
+      loadHistory();
+
+      // التحقق إذا كان الرابط يحتوي على بيانات مشاركة لولي الأمر
+      const sharedData = parseParentDataFromUrl();
+      if (sharedData) {
+        showParentViewWithData(sharedData);
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
